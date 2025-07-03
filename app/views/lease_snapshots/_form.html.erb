@@ -1,57 +1,250 @@
-<%= form_with(model: lease_snapshot) do |form| %>
-  <% if lease_snapshot.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(lease_snapshot.errors.count, "error") %> prohibited this lease_snapshot from being saved:</h2>
-
-      <ul>
-        <% lease_snapshot.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
-  <div>
-    <%= form.label :land_id, style: "display: block" %>
-    <%= form.text_field :land_id %>
-  </div>
-
-  <div>
-    <%= form.label :farmer_id, style: "display: block" %>
-    <%= form.text_field :farmer_id %>
-  </div>
-
-  <div>
-    <%= form.label :financial_year, style: "display: block" %>
-    <%= form.text_field :financial_year %>
-  </div>
-
-  <div>
-    <%= form.label :investment_amount, style: "display: block" %>
-    <%= form.text_field :investment_amount %>
-  </div>
-
-  <div>
-    <%= form.label :expected_return, style: "display: block" %>
-    <%= form.text_field :expected_return %>
-  </div>
-
-  <div>
-    <%= form.label :start_date, style: "display: block" %>
-    <%= form.date_field :start_date %>
-  </div>
-
-  <div>
-    <%= form.label :end_date, style: "display: block" %>
-    <%= form.date_field :end_date %>
-  </div>
-
-  <div>
-    <%= form.label :status, style: "display: block" %>
-    <%= form.text_field :status %>
-  </div>
-
-  <div>
-    <%= form.submit %>
-  </div>
+<%= form_with(model: [@land, lease_snapshot], local: true) do |form| %>
+<% if lease_snapshot.errors.any? %>
+<div class="alert alert-danger" role="alert">
+  <h6><%= pluralize(lease_snapshot.errors.count, "error") %> prohibited this lease from being saved:</h6>
+  <ul class="mb-0">
+    <% lease_snapshot.errors.each do |error| %>
+    <li><%= error.full_message %></li>
+    <% end %>
+  </ul>
+</div>
 <% end %>
+
+<!-- Hidden field for land_id since it's provided by the nested route -->
+<%= form.hidden_field :land_id, value: @land.id %>
+
+<!-- Farmer Selection -->
+<div class="row mb-3">
+  <div class="col-md-12">
+    <%= form.label :farmer_id, "Select Farmer", class: "form-label" %>
+    <%= form.select :farmer_id,
+                      options_from_collection_for_select(@farmers.order(:name), :id, :name, lease_snapshot.farmer_id),
+                      { prompt: "Choose a farmer for this lease" },
+                      { class: "form-select" } %>
+    <div class="form-text">
+      The person who will farm this land.
+      <%= link_to "Add new farmer", new_person_path, target: "_blank", class: "text-decoration-none" %>
+    </div>
+  </div>
+</div>
+
+<!-- Financial Year -->
+<div class="row mb-3">
+  <div class="col-md-6">
+    <%= form.label :financial_year, "Financial Year", class: "form-label" %>
+    <% 
+        current_year = Date.current.year
+        fy_options = []
+        (current_year-4..current_year+1).each do |year|
+          fy_options << ["#{year}-#{year+1}", "#{year}-#{year+1}"]
+        end
+      %>
+    <%= form.select :financial_year,
+                      options_for_select(fy_options, lease_snapshot.financial_year),
+                      { prompt: "Select financial year" },
+                      { class: "form-select" } %>
+    <div class="form-text">Financial year for this lease agreement</div>
+  </div>
+
+  <div class="col-md-6">
+    <%= form.label :status, "Status", class: "form-label" %>
+    <%= form.select :status,
+                      options_for_select([['Active', 'active'], ['Completed', 'completed'], ['Cancelled', 'cancelled']], lease_snapshot.status || 'active'),
+                      {},
+                      { class: "form-select" } %>
+    <div class="form-text">Current status of this lease</div>
+  </div>
+</div>
+
+<!-- Financial Details -->
+<div class="row mb-3">
+  <div class="col-md-6">
+    <%= form.label :investment_amount, "Investment Amount (₹)", class: "form-label" %>
+    <div class="input-group">
+      <span class="input-group-text">₹</span>
+      <%= form.number_field :investment_amount, 
+                              step: :any, 
+                              min: 0,
+                              class: "form-control", 
+                              placeholder: "Enter investment amount" %>
+    </div>
+    <div class="form-text">Total amount invested in this land for farming</div>
+  </div>
+
+  <div class="col-md-6">
+    <%= form.label :expected_return, "Expected Return (₹)", class: "form-label" %>
+    <div class="input-group">
+      <span class="input-group-text">₹</span>
+      <%= form.number_field :expected_return, 
+                              step: :any, 
+                              min: 0,
+                              class: "form-control", 
+                              placeholder: "Enter expected return" %>
+    </div>
+    <div class="form-text">Expected total return from the farmer</div>
+  </div>
+</div>
+
+<!-- Return Calculation Helper -->
+<div class="row mb-3">
+  <div class="col-md-12">
+    <div class="card bg-light">
+      <div class="card-body">
+        <h6>💡 Return Calculation Helper</h6>
+        <div class="row">
+          <div class="col-md-4">
+            <label class="form-label">Return Rate (%)</label>
+            <input type="number" id="return-rate" class="form-control" placeholder="e.g., 15" min="0" max="100" step="0.1">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Calculated Return</label>
+            <input type="text" id="calculated-return" class="form-control-plaintext" readonly placeholder="Will calculate automatically">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">&nbsp;</label>
+            <button type="button" class="btn btn-outline-primary d-block" onclick="useCalculatedReturn()">
+              Use This Amount
+            </button>
+          </div>
+        </div>
+        <small class="text-muted">Enter a return percentage to auto-calculate expected return based on investment</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lease Duration -->
+<div class="row mb-3">
+  <div class="col-md-6">
+    <%= form.label :start_date, "Lease Start Date", class: "form-label" %>
+    <%= form.date_field :start_date, 
+                          class: "form-control",
+                          value: lease_snapshot.start_date || Date.current %>
+    <div class="form-text">When the lease period begins</div>
+  </div>
+
+  <div class="col-md-6">
+    <%= form.label :end_date, "Lease End Date (Optional)", class: "form-label" %>
+    <%= form.date_field :end_date, 
+                          class: "form-control",
+                          value: lease_snapshot.end_date %>
+    <div class="form-text">Leave blank for ongoing lease. Set date only when terminating.</div>
+  </div>
+</div>
+
+<!-- Summary Section -->
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="card border-primary">
+      <div class="card-header bg-primary text-white">
+        <h6 class="mb-0">📋 Lease Summary</h6>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3">
+            <strong>Land:</strong> <%= @land.location %><br>
+            <small class="text-muted"><%= @land.display_size %></small>
+          </div>
+          <div class="col-md-3">
+            <strong>Owner:</strong> <%= @land.landowner.name %><br>
+            <small class="text-muted"><%= @land.landowner.phone %></small>
+          </div>
+          <div class="col-md-3">
+            <strong>Duration:</strong> <span id="lease-duration">Ongoing</span><br>
+            <small class="text-muted">Set end date to specify duration</small>
+          </div>
+          <div class="col-md-3">
+            <strong>Profit Margin:</strong> <span id="profit-margin">-</span><br>
+            <small class="text-muted">Expected return - investment</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Form Actions -->
+<div class="d-flex justify-content-between">
+  <%= link_to "Cancel", @land, class: "btn btn-outline-secondary" %>
+  <%= form.submit lease_snapshot.persisted? ? "Update Lease" : "Create Lease", class: "btn btn-primary" %>
+</div>
+<% end %>
+
+<!-- JavaScript for calculations -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const investmentField = document.querySelector('#lease_snapshot_investment_amount');
+    const expectedReturnField = document.querySelector('#lease_snapshot_expected_return');
+    const returnRateField = document.querySelector('#return-rate');
+    const calculatedReturnField = document.querySelector('#calculated-return');
+    const startDateField = document.querySelector('#lease_snapshot_start_date');
+    const endDateField = document.querySelector('#lease_snapshot_end_date');
+
+    // Calculate return based on rate
+    function calculateReturn() {
+      const investment = parseFloat(investmentField.value) || 0;
+      const rate = parseFloat(returnRateField.value) || 0;
+
+      if (investment > 0 && rate > 0) {
+        const calculatedReturn = investment + (investment * rate / 100);
+        calculatedReturnField.value = `₹${calculatedReturn.toLocaleString()}`;
+      } else {
+        calculatedReturnField.value = '';
+      }
+    }
+
+    // Update profit margin
+    function updateProfitMargin() {
+      const investment = parseFloat(investmentField.value) || 0;
+      const expectedReturn = parseFloat(expectedReturnField.value) || 0;
+      const margin = expectedReturn - investment;
+
+      document.getElementById('profit-margin').textContent =
+        margin > 0 ? `₹${margin.toLocaleString()}` : '-';
+    }
+
+    // Update lease duration
+    function updateLeaseDuration() {
+      const startDate = new Date(startDateField.value);
+      const endDate = endDateField.value ? new Date(endDateField.value) : null;
+
+      if (startDate && endDate && endDate > startDate) {
+        const diffTime = Math.abs(endDate - startDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        const months = Math.round(diffDays / 30);
+
+        document.getElementById('lease-duration').textContent =
+          months === 12 ? '1 year' : `${months} months`;
+      } else if (startDate) {
+        document.getElementById('lease-duration').textContent = 'Ongoing';
+      }
+    }
+
+    // Event listeners
+    [investmentField, returnRateField].forEach(field => {
+      if (field) field.addEventListener('input', calculateReturn);
+    });
+
+    [investmentField, expectedReturnField].forEach(field => {
+      if (field) field.addEventListener('input', updateProfitMargin);
+    });
+
+    [startDateField, endDateField].forEach(field => {
+      if (field) field.addEventListener('change', updateLeaseDuration);
+    });
+
+    // Initialize calculations
+    updateProfitMargin();
+    updateLeaseDuration();
+  });
+
+  // Use calculated return
+  function useCalculatedReturn() {
+    const calculatedValue = document.querySelector('#calculated-return').value;
+    if (calculatedValue) {
+      const numericValue = calculatedValue.replace(/[₹,]/g, '');
+      document.querySelector('#lease_snapshot_expected_return').value = numericValue;
+      document.querySelector('#lease_snapshot_expected_return').dispatchEvent(new Event('input'));
+    }
+  }
+</script>

@@ -1,3 +1,5 @@
+require 'csv'
+
 class ReportsController < ApplicationController
   def index
     @financial_years = LeaseSnapshot.distinct.pluck(:financial_year).sort.reverse
@@ -70,10 +72,10 @@ class ReportsController < ApplicationController
       # Summary table
       pdf.text "Summary", size: 16, style: :bold
       summary_data = [
-        ['Total Investment', "₹#{@lease_snapshots.sum(:investment_amount)}"],
-        ['Expected Returns', "₹#{@lease_snapshots.sum(:expected_return)}"],
-        ['Received Payments', "₹#{@lease_snapshots.joins(:payments).sum('payments.amount')}"],
-        ['Outstanding', "₹#{@lease_snapshots.sum(:expected_return) - @lease_snapshots.joins(:payments).sum('payments.amount')}"]
+        ['Total Investment', "Rs #{number_with_delimiter(@lease_snapshots.sum(:investment_amount))}"],
+        ['Expected Returns', "Rs #{number_with_delimiter(@lease_snapshots.sum(:expected_return))}"],
+        ['Received Payments', "Rs #{number_with_delimiter(@lease_snapshots.joins(:payments).sum('payments.amount'))}"],
+        ['Outstanding', "Rs #{number_with_delimiter(@lease_snapshots.sum(:expected_return) - @lease_snapshots.joins(:payments).sum('payments.amount'))}"]
       ]
       
       pdf.table(summary_data, header: false, width: pdf.bounds.width) do
@@ -92,10 +94,10 @@ class ReportsController < ApplicationController
         lease_data << [
           lease.land.location,
           lease.farmer.name,
-          "₹#{lease.investment_amount}",
-          "₹#{lease.expected_return}",
-          "₹#{lease.total_payments}",
-          "₹#{lease.outstanding_amount}"
+          "Rs #{number_with_delimiter(lease.investment_amount)}",
+          "Rs #{number_with_delimiter(lease.expected_return)}",
+          "Rs #{number_with_delimiter(lease.total_payments)}",
+          "Rs #{number_with_delimiter(lease.outstanding_amount)}"
         ]
       end
       
@@ -104,5 +106,9 @@ class ReportsController < ApplicationController
         style(row(1..-1), padding: [3, 5])
       end
     end.render
+  end
+  
+  def number_with_delimiter(number)
+    ActionController::Base.helpers.number_with_delimiter(number)
   end
 end

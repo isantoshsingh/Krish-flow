@@ -170,7 +170,7 @@
                 <%= link_to "View", lease, class: "btn btn-sm btn-outline-primary" %>
                 <%= link_to "Land", lease.land, class: "btn btn-sm btn-outline-secondary" %>
                 <% if lease.status == 'active' %>
-                  <%= link_to "Add Payment", new_lease_snapshot_payment_path(lease), class: "btn btn-sm btn-outline-success" %>
+                  <%= link_to "Add Payment", new_land_lease_snapshot_payment_path(lease.land, lease), class: "btn btn-sm btn-outline-success" %>
                 <% end %>
               </div>
             </td>

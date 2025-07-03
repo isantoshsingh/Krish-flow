@@ -1,0 +1,21 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  lease_snapshot: one
+  notification_type: MyString
+  title: MyString
+  message: MyText
+  status: MyString
+  priority: MyString
+  due_date: 2025-07-02
+  sent_at: 2025-07-02 17:22:12
+
+two:
+  lease_snapshot: two
+  notification_type: MyString
+  title: MyString
+  message: MyText
+  status: MyString
+  priority: MyString
+  due_date: 2025-07-02
+  sent_at: 2025-07-02 17:22:12

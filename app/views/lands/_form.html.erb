@@ -1,9 +1,8 @@
-<%= form_with(model: land) do |form| %>
+<%= form_with(model: land, local: true) do |form| %>
   <% if land.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(land.errors.count, "error") %> prohibited this land from being saved:</h2>
-
-      <ul>
+    <div class="alert alert-danger" role="alert">
+      <h6><%= pluralize(land.errors.count, "error") %> prohibited this land from being saved:</h6>
+      <ul class="mb-0">
         <% land.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
@@ -11,32 +10,57 @@
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :location, style: "display: block" %>
-    <%= form.text_field :location %>
+  <div class="row">
+    <div class="col-md-12 mb-3">
+      <%= form.label :location, "Land Location", class: "form-label" %>
+      <%= form.text_field :location, class: "form-control", placeholder: "Enter land location (e.g., Village Name, Area)" %>
+      <div class="form-text">Specify the location/address of the land</div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :size_value, style: "display: block" %>
-    <%= form.text_field :size_value %>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= form.label :size_value, "Land Size", class: "form-label" %>
+      <%= form.number_field :size_value, step: :any, class: "form-control", placeholder: "Enter size value" %>
+      <div class="form-text">Enter numeric value only</div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <%= form.label :size_unit, "Unit", class: "form-label" %>
+      <%= form.select :size_unit, 
+                      options_for_select([['Bigha', 'bigha'], ['Biswa', 'biswa']], land.size_unit),
+                      { prompt: "Select unit" },
+                      { class: "form-select" } %>
+      <div class="form-text">1 Bigha = 20 Biswas</div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :size_unit, style: "display: block" %>
-    <%= form.text_field :size_unit %>
+  <div class="row">
+    <div class="col-md-12 mb-3">
+      <%= form.label :landowner_id, "Landowner", class: "form-label" %>
+      <%= form.select :landowner_id,
+                      options_from_collection_for_select(Person.all.order(:name), :id, :name, land.landowner_id),
+                      { prompt: "Select landowner" },
+                      { class: "form-select" } %>
+      <div class="form-text">
+        Don't see the landowner? 
+        <%= link_to "Add new person", new_person_path, target: "_blank", class: "text-decoration-none" %>
+      </div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :size_in_biswas, style: "display: block" %>
-    <%= form.text_field :size_in_biswas %>
+  <!-- Auto-calculated field (hidden but shown for reference) -->
+  <div class="row">
+    <div class="col-md-12 mb-3">
+      <label class="form-label">Size in Biswas (Auto-calculated)</label>
+      <input type="text" class="form-control-plaintext" readonly 
+             value="<%= land.size_in_biswas || 'Will be calculated automatically' %>">
+      <div class="form-text">This value is automatically calculated based on size and unit</div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :landowner_id, style: "display: block" %>
-    <%= form.text_field :landowner_id %>
-  </div>
-
-  <div>
-    <%= form.submit %>
+  <div class="d-flex justify-content-between">
+    <%= link_to "Cancel", lands_path, class: "btn btn-outline-secondary" %>
+    <%= form.submit land.persisted? ? "Update Land" : "Create Land", class: "btn btn-primary" %>
   </div>
 <% end %>

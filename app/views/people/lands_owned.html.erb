@@ -126,7 +126,7 @@
                 <%= link_to "View", land, class: "btn btn-sm btn-outline-primary" %>
                 <%= link_to "Edit", edit_land_path(land), class: "btn btn-sm btn-outline-secondary" %>
                 <% unless land.is_leased? %>
-                  <%= link_to "Lease Out", new_land_lease_snapshot_path(land), class: "btn btn-sm btn-outline-success" %>
+                    <%= link_to "Lease Out", new_land_lease_snapshot_path(land), class: "btn btn-sm btn-outline-success" %>
                 <% end %>
               </div>
             </td>

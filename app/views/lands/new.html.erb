@@ -1,11 +1,23 @@
-<% content_for :title, "New land" %>
+<p style="color: green"><%= notice %></p>
 
-<h1>New land</h1>
+<% content_for :title, "Add New Land" %>
 
-<%= render "form", land: @land %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>🏞️ Add New Land</h1>
+  <div>
+    <%= link_to "Back to Lands", lands_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
 
-<br>
-
-<div>
-  <%= link_to "Back to lands", lands_path %>
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h5>Land Details</h5>
+      </div>
+      <div class="card-body">
+        <%= render "form", land: @land %>
+      </div>
+    </div>
+  </div>
 </div>

@@ -1,11 +1,54 @@
-<% content_for :title, "New lease snapshot" %>
+<p style="color: green"><%= notice %></p>
 
-<h1>New lease snapshot</h1>
+<% content_for :title, "Create New Lease - #{@land.location}" %>
 
-<%= render "form", lease_snapshot: @lease_snapshot %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>🌾 Create New Lease</h1>
+  <div>
+    <%= link_to "Back to Land", @land, class: "btn btn-outline-secondary" %>
+    <%= link_to "All Lands", lands_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
 
-<br>
+<!-- Land Context -->
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="card bg-light">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3">
+            <strong>Land:</strong> <%= @land.location %>
+          </div>
+          <div class="col-md-3">
+            <strong>Size:</strong> <%= @land.display_size %>
+          </div>
+          <div class="col-md-3">
+            <strong>Owner:</strong> <%= @land.landowner.name %>
+          </div>
+          <div class="col-md-3">
+            <strong>Current Status:</strong> 
+            <% if @land.is_leased? %>
+              <span class="badge bg-warning">Currently Leased</span>
+            <% else %>
+              <span class="badge bg-success">Available</span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-<div>
-  <%= link_to "Back to lease snapshots", lease_snapshots_path %>
+<!-- Form -->
+<div class="row justify-content-center">
+  <div class="col-md-10">
+    <div class="card">
+      <div class="card-header">
+        <h5>Lease Agreement Details</h5>
+      </div>
+      <div class="card-body">
+        <%= render "form", lease_snapshot: @lease_snapshot %>
+      </div>
+    </div>
+  </div>
 </div>
