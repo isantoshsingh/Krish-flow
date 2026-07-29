@@ -18,7 +18,7 @@ lease = LeaseSnapshot.create!(
   farmer: farmer,
   financial_year: "2024-25",
   investment_amount: 300000,
-  expected_return: 51000,
+  expected_profit: 51000,
   start_date: Date.current,
   end_date: nil,  # Ongoing lease
   status: "active"
@@ -106,7 +106,7 @@ lease_2024 = LeaseSnapshot.create!(
   farmer: farmer_a,
   financial_year: "2024-25",
   investment_amount: 300000,
-  expected_return: 51000,
+  expected_profit: 51000,
   status: "active"
 )
 
@@ -116,7 +116,7 @@ lease_2025 = LeaseSnapshot.create!(
   farmer: farmer_b,  # Can be different farmer
   financial_year: "2025-26",
   investment_amount: 250000,  # Can be different amount
-  expected_return: 42500,     # Adjusted based on recovered principal
+  expected_profit: 42500,     # Adjusted based on recovered principal
   status: "active"
 )
 ```
@@ -131,7 +131,7 @@ def calculate_next_year_investment(current_lease)
   
   {
     investment_amount: outstanding_investment,
-    expected_return: outstanding_investment * expected_return_rate
+    expected_profit: outstanding_investment * expected_return_rate
   }
 end
 ```
@@ -208,7 +208,7 @@ class LeaseSnapshot < ApplicationRecord
     {
       return_percentage: return_payment_percentage,
       investment_recovery_percentage: investment_recovery_percentage,
-      overall_completion: 100 - (total_outstanding / (investment_amount + expected_return) * 100)
+      overall_completion: 100 - (total_outstanding / (investment_amount + expected_profit) * 100)
     }
   end
 end
@@ -239,7 +239,7 @@ end
 lease_2024 = LeaseSnapshot.create!(
   financial_year: "2024-25",
   investment_amount: 300000,
-  expected_return: 51000,
+  expected_profit: 51000,
   status: "active"
 )
 
@@ -254,7 +254,7 @@ lease_2024.terminate_normally!  # Both amounts fully paid
 lease_2025 = LeaseSnapshot.create!(
   financial_year: "2025-26",
   investment_amount: 320000,  # Can increase investment
-  expected_return: 54400,     # 17% of new investment
+  expected_profit: 54400,     # 17% of new investment
   status: "active"
 )
 ```
@@ -264,7 +264,7 @@ lease_2025 = LeaseSnapshot.create!(
 # Year 1: Partial recovery
 lease_2024 = LeaseSnapshot.create!(
   investment_amount: 300000,
-  expected_return: 51000,
+  expected_profit: 51000,
   status: "active"
 )
 
@@ -279,7 +279,7 @@ lease_2024.outstanding_investment  # => 200,000
 lease_2025 = LeaseSnapshot.create!(
   financial_year: "2025-26",
   investment_amount: 200000,  # Reduced to outstanding amount
-  expected_return: 34000,     # 17% of reduced investment
+  expected_profit: 34000,     # 17% of reduced investment
   status: "active"
 )
 ```
@@ -289,7 +289,7 @@ lease_2025 = LeaseSnapshot.create!(
 # Year 1: Payments stop mid-year
 lease_2024 = LeaseSnapshot.create!(
   investment_amount: 300000,
-  expected_return: 51000,
+  expected_profit: 51000,
   status: "active"
 )
 

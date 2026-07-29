@@ -25,11 +25,11 @@
                       {},
                       { class: "form-select", id: "payment_type_select" } %>
     <div class="form-text">
-      <strong>Return Payment:</strong> Payment towards expected return (₹<%= number_with_delimiter(@lease_snapshot.expected_return) %>)<br>
+      <strong>Return Payment:</strong> Payment towards expected profit (₹<%= number_with_delimiter(@lease_snapshot.expected_profit) %>)<br>
       <strong>Principal Recovery:</strong> Recovery of invested amount (₹<%= number_with_delimiter(@lease_snapshot.investment_amount) %>)
     </div>
   </div>
-  
+
   <div class="col-md-6">
     <%= form.label :amount, "Amount (₹)", class: "form-label" %>
     <div class="input-group">
@@ -102,7 +102,7 @@
           </div>
           <div class="col-md-3">
             <strong>Total Paid:</strong> ₹<%= number_with_delimiter(@lease_snapshot.total_payments) %><br>
-            <small class="text-muted">Out of ₹<%= number_with_delimiter(@lease_snapshot.investment_amount + @lease_snapshot.expected_return) %></small>
+            <small class="text-muted">Out of ₹<%= number_with_delimiter(@lease_snapshot.investment_amount + @lease_snapshot.expected_profit) %></small>
           </div>
           <div class="col-md-3">
             <strong>Remaining:</strong> ₹<%= number_with_delimiter(@lease_snapshot.total_outstanding) %><br>
@@ -116,7 +116,7 @@
 
 <!-- Form Actions -->
 <div class="d-flex justify-content-between">
-  <%= link_to "Cancel", [@land, @lease_snapshot], class: "btn btn-outline-secondary" %>
+  <%= link_to "Cancel", @lease_snapshot, class: "btn btn-outline-secondary" %>
   <%= form.submit payment.persisted? ? "Update Payment" : "Record Payment", class: "btn btn-success" %>
 </div>
 <% end %>
@@ -126,12 +126,12 @@
   document.addEventListener('DOMContentLoaded', function() {
     const paymentTypeSelect = document.getElementById('payment_type_select');
     const outstandingInfo = document.getElementById('outstanding-info');
-    
+
     function updateOutstandingInfo() {
       const paymentType = paymentTypeSelect.value;
-      const outstandingReturn = <%= @lease_snapshot.outstanding_return %>;
-      const outstandingInvestment = <%= @lease_snapshot.outstanding_investment %>;
-      
+      const outstandingReturn = < %= @lease_snapshot.outstanding_return % > ;
+      const outstandingInvestment = < %= @lease_snapshot.outstanding_investment % > ;
+
       if (paymentType === 'return_payment') {
         outstandingInfo.innerHTML = `
           <strong>Outstanding Return: ₹${outstandingReturn.toLocaleString()}</strong><br>
@@ -144,7 +144,7 @@
         `;
       }
     }
-    
+
     if (paymentTypeSelect) {
       paymentTypeSelect.addEventListener('change', updateOutstandingInfo);
       updateOutstandingInfo(); // Initialize

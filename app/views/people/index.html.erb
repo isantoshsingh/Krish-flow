@@ -1,5 +1,3 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "People Directory" %>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -11,13 +9,13 @@
 <div class="row mb-4">
   <div class="col-md-6">
     <%= form_with url: people_path, method: :get, local: true, class: "d-flex" do |f| %>
-      <%= f.text_field :search, placeholder: "Search by name...", value: params[:search], class: "form-control me-2" %>
-      <%= f.submit "Search", class: "btn btn-outline-secondary" %>
+    <%= f.text_field :search, placeholder: "Search by name...", value: params[:search], class: "form-control me-2" %>
+    <%= f.submit "Search", class: "btn btn-outline-secondary" %>
     <% end %>
   </div>
   <div class="col-md-6 text-end">
     <% if params[:search].present? %>
-      <%= link_to "Clear Search", people_path, class: "btn btn-outline-primary" %>
+    <%= link_to "Clear Search", people_path, class: "btn btn-outline-primary" %>
     <% end %>
   </div>
 </div>
@@ -57,9 +55,9 @@
   <div class="card-header d-flex justify-content-between align-items-center">
     <h5>
       <% if params[:search].present? %>
-        Search Results for "<%= params[:search] %>"
+      Search Results for "<%= params[:search] %>"
       <% else %>
-        All People
+      All People
       <% end %>
     </h5>
     <span class="badge bg-primary"><%= @people.count %> People</span>
@@ -92,30 +90,30 @@
             </td>
             <td>
               <% if person.is_landowner? && person.is_farmer? %>
-                <span class="badge bg-info">Landowner & Farmer</span>
+              <span class="badge bg-info">Landowner & Farmer</span>
               <% elsif person.is_landowner? %>
-                <span class="badge bg-primary">Landowner</span>
+              <span class="badge bg-primary">Landowner</span>
               <% elsif person.is_farmer? %>
-                <span class="badge bg-success">Farmer</span>
+              <span class="badge bg-success">Farmer</span>
               <% else %>
-                <span class="badge bg-secondary">No Role</span>
+              <span class="badge bg-secondary">No Role</span>
               <% end %>
             </td>
             <td>
               <% if person.is_landowner? %>
-                <small class="text-muted">
-                  <%= person.owned_lands.count %> land(s), 
-                  <%= person.total_owned_land_size %> biswas
-                </small>
-                <br>
+              <small class="text-muted">
+                <%= person.owned_lands.count %> land(s),
+                <%= person.total_owned_land_size %> biswas
+              </small>
+              <br>
               <% end %>
               <% if person.is_farmer? %>
-                <small class="text-muted">
-                  <%= person.lease_snapshots.count %> lease(s)
-                </small>
+              <small class="text-muted">
+                <%= person.lease_snapshots.count %> lease(s)
+              </small>
               <% end %>
               <% unless person.is_landowner? || person.is_farmer? %>
-                <small class="text-muted">No activity yet</small>
+              <small class="text-muted">No activity yet</small>
               <% end %>
             </td>
             <td>
@@ -123,10 +121,10 @@
                 <%= link_to "View", person, class: "btn btn-sm btn-outline-primary" %>
                 <%= link_to "Edit", edit_person_path(person), class: "btn btn-sm btn-outline-secondary" %>
                 <% if person.is_landowner? %>
-                  <%= link_to "Lands", lands_owned_person_path(person), class: "btn btn-sm btn-outline-info" %>
+                <%= link_to "Lands", lands_owned_person_path(person), class: "btn btn-sm btn-outline-info" %>
                 <% end %>
                 <% if person.is_farmer? %>
-                  <%= link_to "Farming", lands_farmed_person_path(person), class: "btn btn-sm btn-outline-success" %>
+                <%= link_to "Farming", lands_farmed_person_path(person), class: "btn btn-sm btn-outline-success" %>
                 <% end %>
               </div>
               <div class="mt-1">
@@ -143,22 +141,22 @@
 
     <!-- Pagination (if using Kaminari) -->
     <% if respond_to?(:paginate) %>
-      <div class="d-flex justify-content-center mt-3">
-        <%= paginate @people if @people.respond_to?(:current_page) %>
-      </div>
+    <div class="d-flex justify-content-center mt-3">
+      <%= paginate @people if @people.respond_to?(:current_page) %>
+    </div>
     <% end %>
 
     <% else %>
     <div class="text-center py-5">
       <% if params[:search].present? %>
-        <h4 class="text-muted">No people found</h4>
-        <p class="text-muted">No people match your search for "<%= params[:search] %>"</p>
-        <%= link_to "Clear Search", people_path, class: "btn btn-outline-primary me-2" %>
-        <%= link_to "Add New Person", new_person_path, class: "btn btn-primary" %>
+      <h4 class="text-muted">No people found</h4>
+      <p class="text-muted">No people match your search for "<%= params[:search] %>"</p>
+      <%= link_to "Clear Search", people_path, class: "btn btn-outline-primary me-2" %>
+      <%= link_to "Add New Person", new_person_path, class: "btn btn-primary" %>
       <% else %>
-        <h4 class="text-muted">No people registered</h4>
-        <p class="text-muted">Start by adding your first person to the system</p>
-        <%= link_to "Add First Person", new_person_path, class: "btn btn-primary" %>
+      <h4 class="text-muted">No people registered</h4>
+      <p class="text-muted">Start by adding your first person to the system</p>
+      <%= link_to "Add First Person", new_person_path, class: "btn btn-primary" %>
       <% end %>
     </div>
     <% end %>

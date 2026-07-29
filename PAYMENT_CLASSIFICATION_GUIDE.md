@@ -31,7 +31,7 @@ Total Expected: ₹3,51,000
 ```ruby
 # Investment: ₹300,000, Expected Return: ₹51,000
 lease_snapshot.investment_amount = 300000
-lease_snapshot.expected_return = 51000
+lease_snapshot.expected_profit = 51000
 
 # Farmer pays ₹25,000 as return payment
 payment = Payment.create!(
@@ -160,7 +160,7 @@ class LeaseSnapshot < ApplicationRecord
   end
   
   def outstanding_return
-    expected_return - total_return_payments
+    expected_profit - total_return_payments
   end
   
   def total_outstanding
@@ -278,7 +278,7 @@ function updateOutstandingInfo() {
 ### Model Testing
 ```ruby
 test "should calculate outstanding amounts correctly" do
-  lease = create_lease(investment: 100000, expected_return: 17000)
+  lease = create_lease(investment: 100000, expected_profit: 17000)
   
   # Add return payment
   lease.payments.create!(amount: 8000, payment_type: "return_payment")

@@ -40,7 +40,7 @@ class DashboardController < ApplicationController
       "SELECT 
         COUNT(DISTINCT ls.id) as leased_lands,
         SUM(DISTINCT ls.investment_amount) as total_investment,
-        SUM(DISTINCT ls.expected_return) as expected_returns,
+        SUM(DISTINCT ls.expected_profit) as expected_profits,
         COALESCE(SUM(p.amount), 0) as received_payments
        FROM lease_snapshots ls
        LEFT JOIN payments p ON p.lease_snapshot_id = ls.id
@@ -59,9 +59,10 @@ class DashboardController < ApplicationController
       total_lands: basic_counts['total_lands'].to_i,
       leased_lands: dashboard_data['leased_lands'].to_i,
       total_investment: dashboard_data['total_investment'].to_f,
-      expected_returns: dashboard_data['expected_returns'].to_f,
+      expected_profits: dashboard_data['expected_profits'].to_f,
       received_payments: dashboard_data['received_payments'].to_f,
-      outstanding_amount: dashboard_data['expected_returns'].to_f - dashboard_data['received_payments'].to_f,
+      total_expected_return: dashboard_data['total_investment'].to_f + dashboard_data['expected_profits'].to_f,
+      outstanding_amount: (dashboard_data['total_investment'].to_f + dashboard_data['expected_profits'].to_f) - dashboard_data['received_payments'].to_f,
       total_farmers: basic_counts['total_farmers'].to_i,
       total_landowners: basic_counts['total_landowners'].to_i
     }
@@ -73,7 +74,7 @@ class DashboardController < ApplicationController
     # Single optimized query for all alert conditions
     alert_stats = ActiveRecord::Base.connection.execute(
       "SELECT 
-        COUNT(CASE WHEN ((ls.investment_amount + ls.expected_return) <= COALESCE(payment_totals.total_payments, 0)) THEN 1 END) as completion_eligible,
+        COUNT(CASE WHEN ((ls.investment_amount + ls.expected_profit) <= COALESCE(payment_totals.total_payments, 0)) THEN 1 END) as completion_eligible,
         COUNT(CASE WHEN (CURRENT_DATE - ls.start_date) > 450 THEN 1 END) as overdue,
         COUNT(CASE WHEN ((COALESCE(payment_totals.total_payments, 0) / NULLIF(ls.investment_amount, 0)) < 0.8) THEN 1 END) as underperforming
        FROM lease_snapshots ls
@@ -133,7 +134,7 @@ class DashboardController < ApplicationController
         },
         investment_summary: {
           active_investment: active_leases.sum(:investment_amount),
-          active_expected_return: active_leases.sum(:expected_return),
+          active_expected_profits: active_leases.sum(:expected_profit),
           total_deployed: active_leases.sum(:investment_amount) + completed_leases.sum(:investment_amount)
         }
       },

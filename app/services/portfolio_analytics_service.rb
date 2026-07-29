@@ -13,7 +13,7 @@ class PortfolioAnalyticsService
         },
         investment_summary: {
           active_investment: LeaseSnapshot.active.sum(:investment_amount),
-          active_expected_return: LeaseSnapshot.active.sum(:expected_return),
+          active_expected_profits: LeaseSnapshot.active.sum(:expected_profit),
           total_deployed: LeaseSnapshot.sum(:investment_amount)
         }
       },
@@ -35,7 +35,7 @@ class PortfolioAnalyticsService
   end
 
   def self.calculate_average_payment_ratio
-    total_expected_return = LeaseSnapshot.sum(:expected_return)
+    total_expected_return = LeaseSnapshot.sum(:investment_amount) + LeaseSnapshot.sum(:expected_profit)
     total_received_payments = Payment.sum(:amount)
     return 0 if total_expected_return.zero?
     (total_received_payments / total_expected_return * 100).round(2)

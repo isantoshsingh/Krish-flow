@@ -25,6 +25,7 @@
               <%= @lease_snapshot.start_date.strftime('%b %d, %Y') %> -
               <%= @lease_snapshot.end_date.present? ? @lease_snapshot.end_date.strftime('%b %d, %Y') : "N/A" %>
             </p>
+            <% if @lease_snapshot.end_date.present? %>
             <p><strong>Duration:</strong>
               <% 
                 duration_days = (@lease_snapshot.end_date - @lease_snapshot.start_date).to_i
@@ -32,6 +33,7 @@
               %>
               <%= duration_months == 12.0 ? "1 year" : "#{duration_months} months" %>
             </p>
+            <% end %>
           </div>
           <div class="col-md-6">
             <p><strong>Status:</strong>
@@ -40,6 +42,11 @@
               </span>
             </p>
             <p><strong>Created:</strong> <%= @lease_snapshot.created_at.strftime('%b %d, %Y') %></p>
+            <% if @lease_snapshot.notes.present? %>
+            <p><strong>Notes:</strong><br>
+              <span class="text-muted"><%= simple_format(@lease_snapshot.notes) %></span>
+            </p>
+            <% end %>
             <p><strong>Last Updated:</strong> <%= @lease_snapshot.updated_at.strftime('%b %d, %Y') %></p>
           </div>
         </div>
@@ -58,18 +65,18 @@
           <small class="text-muted">Investment Amount</small>
         </div>
         <div class="mb-3">
-          <h4 class="text-success">₹<%= number_with_delimiter(@lease_snapshot.expected_return) %></h4>
-          <small class="text-muted">Expected Return</small>
-        </div>
-        <div class="mb-3">
-          <% profit = @lease_snapshot.expected_return - @lease_snapshot.investment_amount %>
-          <h5 class="<%= profit > 0 ? 'text-info' : 'text-warning' %>">
-            ₹<%= number_with_delimiter(profit) %>
-          </h5>
+          <h4 class="text-success">₹<%= number_with_delimiter(@lease_snapshot.expected_profit) %></h4>
           <small class="text-muted">Expected Profit</small>
         </div>
+        <div class="mb-3">
+          <% total_return = @lease_snapshot.investment_amount + @lease_snapshot.expected_profit %>
+          <h5 class="text-info">
+            ₹<%= number_with_delimiter(total_return) %>
+          </h5>
+          <small class="text-muted">Total Return</small>
+        </div>
         <% if @lease_snapshot.investment_amount > 0 %>
-        <% roi = (profit / @lease_snapshot.investment_amount * 100).round(1) %>
+        <% roi = (@lease_snapshot.expected_profit / @lease_snapshot.investment_amount * 100).round(1) %>
         <div>
           <span class="badge bg-light text-dark fs-6"><%= roi %>% ROI</span>
         </div>

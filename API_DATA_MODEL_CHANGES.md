@@ -68,7 +68,7 @@ create_table "lease_snapshots", force: :cascade do |t|
   t.bigint "farmer_id"
   t.string "financial_year"
   t.decimal "investment_amount"
-  t.decimal "expected_return"
+  t.decimal "expected_profit"
   t.date "start_date"
   t.date "end_date"                    # NOW NULLABLE
   t.string "status"
@@ -158,7 +158,7 @@ class LeaseSnapshot < ApplicationRecord
   end
   
   def outstanding_return
-    expected_return - total_return_payments
+    expected_profit - total_return_payments
   end
   
   def total_outstanding
@@ -206,8 +206,8 @@ end
 class LeaseSnapshot < ApplicationRecord
   # NEW: Enhanced percentage calculations
   def return_payment_percentage
-    return 0 if expected_return.zero?
-    (total_return_payments / expected_return * 100).round(2)
+    return 0 if expected_profit.zero?
+    (total_return_payments / expected_profit * 100).round(2)
   end
   
   def investment_recovery_percentage
@@ -247,7 +247,7 @@ class LeaseSnapshot < ApplicationRecord
   
   validates :financial_year, presence: true
   validates :investment_amount, presence: true, numericality: { greater_than: 0 }
-  validates :expected_return, presence: true, numericality: { greater_than: 0 }
+  validates :expected_profit, presence: true, numericality: { greater_than: 0 }
   validates :start_date, presence: true
   validates :status, presence: true, inclusion: { in: %w[active completed cancelled] }
   
@@ -313,7 +313,7 @@ end
     "farmer_id": 101,
     "financial_year": "2024-25",
     "investment_amount": 300000,
-    "expected_return": 51000,
+    "expected_profit": 51000,
     "start_date": "2024-04-01",
     "end_date": null,                    // NEW: Can be null for ongoing leases
     "status": "active",

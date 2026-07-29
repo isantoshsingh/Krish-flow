@@ -1,5 +1,3 @@
-<p style="color: green"><%= notice %></p>
-
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h1><%= @person.name %></h1>
   <div>
@@ -117,7 +115,7 @@
             <th>Land</th>
             <th>Financial Year</th>
             <th>Investment</th>
-            <th>Expected Return</th>
+            <th>Expected Profit</th>
             <th>Payments</th>
             <th>Outstanding</th>
             <th>Status</th>
@@ -129,7 +127,7 @@
             <td><%= lease.land.location %></td>
             <td><%= lease.financial_year %></td>
             <td>₹<%= number_with_delimiter(lease.investment_amount) %></td>
-            <td>₹<%= number_with_delimiter(lease.expected_return) %></td>
+            <td>₹<%= number_with_delimiter(lease.expected_profit) %></td>
             <td>₹<%= number_with_delimiter(lease.total_payments) %></td>
             <td>
               <% if lease.outstanding_amount > 0 %>

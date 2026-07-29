@@ -1,5 +1,3 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "Create New Lease - #{@land.location}" %>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -26,11 +24,11 @@
             <strong>Owner:</strong> <%= @land.landowner.name %>
           </div>
           <div class="col-md-3">
-            <strong>Current Status:</strong> 
+            <strong>Current Status:</strong>
             <% if @land.is_leased? %>
-              <span class="badge bg-warning">Currently Leased</span>
+            <span class="badge bg-warning">Currently Leased</span>
             <% else %>
-              <span class="badge bg-success">Available</span>
+            <span class="badge bg-success">Available</span>
             <% end %>
           </div>
         </div>

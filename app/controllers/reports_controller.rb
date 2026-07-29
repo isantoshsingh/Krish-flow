@@ -10,9 +10,10 @@ class ReportsController < ApplicationController
     
     @summary = {
       total_investment: @lease_snapshots.sum(:investment_amount),
-      expected_returns: @lease_snapshots.sum(:expected_return),
+      expected_profits: @lease_snapshots.sum(:expected_profit),
       received_payments: @lease_snapshots.joins(:payments).sum('payments.amount'),
-      outstanding_amount: @lease_snapshots.sum(:expected_return) - 
+      total_expected_return: @lease_snapshots.sum(:investment_amount) + @lease_snapshots.sum(:expected_profit),
+      outstanding_amount: (@lease_snapshots.sum(:investment_amount) + @lease_snapshots.sum(:expected_profit)) - 
                          @lease_snapshots.joins(:payments).sum('payments.amount')
     }
   end
@@ -47,7 +48,7 @@ class ReportsController < ApplicationController
   def generate_csv_report
     CSV.generate(headers: true) do |csv|
       csv << ['Land Location', 'Land Size', 'Landowner', 'Farmer', 'Investment', 
-              'Expected Return', 'Payments Received', 'Outstanding']
+              'Expected Profit', 'Total Expected Return', 'Payments Received', 'Outstanding']
       
       @lease_snapshots.each do |lease|
         csv << [
@@ -56,6 +57,7 @@ class ReportsController < ApplicationController
           lease.land.landowner.name,
           lease.farmer.name,
           lease.investment_amount,
+          lease.expected_profit,
           lease.expected_return,
           lease.total_payments,
           lease.outstanding_amount
@@ -71,11 +73,18 @@ class ReportsController < ApplicationController
       
       # Summary table
       pdf.text "Summary", size: 16, style: :bold
+      total_investment = @lease_snapshots.sum(:investment_amount)
+      expected_profits = @lease_snapshots.sum(:expected_profit)
+      total_expected = total_investment + expected_profits
+      received_payments = @lease_snapshots.joins(:payments).sum('payments.amount')
+      outstanding = total_expected - received_payments
+      
       summary_data = [
-        ['Total Investment', "Rs #{number_with_delimiter(@lease_snapshots.sum(:investment_amount))}"],
-        ['Expected Returns', "Rs #{number_with_delimiter(@lease_snapshots.sum(:expected_return))}"],
-        ['Received Payments', "Rs #{number_with_delimiter(@lease_snapshots.joins(:payments).sum('payments.amount'))}"],
-        ['Outstanding', "Rs #{number_with_delimiter(@lease_snapshots.sum(:expected_return) - @lease_snapshots.joins(:payments).sum('payments.amount'))}"]
+        ['Total Investment', "Rs #{number_with_delimiter(total_investment)}"],
+        ['Expected Profits', "Rs #{number_with_delimiter(expected_profits)}"],
+        ['Total Expected Return', "Rs #{number_with_delimiter(total_expected)}"],
+        ['Received Payments', "Rs #{number_with_delimiter(received_payments)}"],
+        ['Outstanding', "Rs #{number_with_delimiter(outstanding)}"]
       ]
       
       pdf.table(summary_data, header: false, width: pdf.bounds.width) do
@@ -89,12 +98,13 @@ class ReportsController < ApplicationController
       pdf.text "Lease Details", size: 16, style: :bold
       pdf.move_down 10
       
-      lease_data = [['Land', 'Farmer', 'Investment', 'Expected', 'Received', 'Outstanding']]
+      lease_data = [['Land', 'Farmer', 'Investment', 'Expected Profit', 'Total Expected', 'Received', 'Outstanding']]
       @lease_snapshots.each do |lease|
         lease_data << [
           lease.land.location,
           lease.farmer.name,
           "Rs #{number_with_delimiter(lease.investment_amount)}",
+          "Rs #{number_with_delimiter(lease.expected_profit)}",
           "Rs #{number_with_delimiter(lease.expected_return)}",
           "Rs #{number_with_delimiter(lease.total_payments)}",
           "Rs #{number_with_delimiter(lease.outstanding_amount)}"

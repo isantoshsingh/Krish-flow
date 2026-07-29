@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_07_02_121926) do
+ActiveRecord::Schema[8.0].define(version: 2025_07_03_131211) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,12 +30,13 @@ ActiveRecord::Schema[8.0].define(version: 2025_07_02_121926) do
     t.bigint "farmer_id"
     t.string "financial_year"
     t.decimal "investment_amount"
-    t.decimal "expected_return"
+    t.decimal "expected_profit"
     t.date "start_date"
     t.date "end_date"
     t.string "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "notes"
     t.index ["farmer_id", "status"], name: "idx_lease_snapshots_farmer_status"
     t.index ["land_id"], name: "index_lease_snapshots_on_land_id"
     t.index ["status", "financial_year"], name: "idx_lease_snapshots_status_fy"

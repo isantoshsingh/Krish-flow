@@ -10,7 +10,7 @@ class PaymentTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 120000,
+      expected_profit: 120000,
       start_date: Date.current,
       status: "active"
     )

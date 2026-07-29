@@ -91,7 +91,7 @@ Agricultural investors and landowners need a comprehensive system to:
 
 #### Payment Classification Logic
 - ✅ Outstanding investment calculation: `investment_amount - principal_recoveries`
-- ✅ Outstanding return calculation: `expected_return - return_payments`
+- ✅ Outstanding return calculation: `expected_profit - return_payments`
 - ✅ Total outstanding tracking: `outstanding_investment + outstanding_return`
 - ✅ Payment percentage calculations by type
 

@@ -9,7 +9,7 @@ class LeaseSnapshot < ApplicationRecord
 
   validates :financial_year, presence: true
   validates :investment_amount, presence: true, numericality: { greater_than: 0 }
-  validates :expected_return, presence: true, numericality: { greater_than: 0 }
+  validates :expected_profit, presence: true, numericality: { greater_than: 0 }
   validates :start_date, presence: true
   validates :status, presence: true, inclusion: { in: %w[active completed cancelled] }
 
@@ -37,12 +37,22 @@ class LeaseSnapshot < ApplicationRecord
     investment_amount - total_principal_recoveries
   end
 
+  def outstanding_profit
+    expected_profit - total_return_payments
+  end
+
   def outstanding_return
-    expected_return - total_return_payments
+    # Backward compatibility alias
+    outstanding_profit
   end
 
   def total_outstanding
-    outstanding_investment + outstanding_return
+    outstanding_investment + outstanding_profit
+  end
+
+  def expected_return
+    # Total expected return = investment + profit
+    investment_amount + expected_profit
   end
 
   def outstanding_amount
@@ -51,8 +61,8 @@ class LeaseSnapshot < ApplicationRecord
   end
 
   def return_payment_percentage
-    return 0 if expected_return.zero?
-    (total_return_payments / expected_return * 100).round(2)
+    return 0 if expected_profit.zero?
+    (total_return_payments / expected_profit * 100).round(2)
   end
 
   def investment_recovery_percentage
@@ -78,12 +88,13 @@ class LeaseSnapshot < ApplicationRecord
   end
 
   def profit
-    expected_return - investment_amount
+    # Now expected_profit IS the profit
+    expected_profit
   end
 
   def profit_percentage
     return 0 if investment_amount.zero?
-    (profit / investment_amount * 100).round(2)
+    (expected_profit / investment_amount * 100).round(2)
   end
 
   def actual_return_percentage

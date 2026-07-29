@@ -59,7 +59,7 @@ class NotificationService
 
   def self.check_outstanding_investment(lease)
     # Only alert for investment recovery after return is paid or significantly overdue
-    return unless lease.outstanding_return <= (lease.expected_return * 0.5) ||
+    return unless lease.outstanding_return <= (lease.expected_profit * 0.5) ||
                   (Date.current - lease.start_date).to_i > 365
 
     return if lease.notifications.pending.by_type("outstanding_investment").exists?

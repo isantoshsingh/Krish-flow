@@ -14,7 +14,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 10000,
-      expected_return: 15000,
+      expected_profit: 15000,
       start_date: Date.current,
       end_date: Date.current + 1.year,
       status: "active"
@@ -26,7 +26,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 12000,
-      expected_return: 18000,
+      expected_profit: 18000,
       start_date: Date.current,
       end_date: Date.current + 1.year,
       status: "active"
@@ -43,7 +43,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2023-24",
       investment_amount: 10000,
-      expected_return: 15000,
+      expected_profit: 15000,
       start_date: Date.current - 1.year,
       end_date: Date.current,
       status: "completed"
@@ -55,7 +55,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 12000,
-      expected_return: 18000,
+      expected_profit: 18000,
       start_date: Date.current,
       end_date: Date.current + 1.year,
       status: "active"
@@ -71,7 +71,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 10000,
-      expected_return: 15000,
+      expected_profit: 15000,
       start_date: Date.current,
       end_date: Date.current + 1.year,
       status: "active"
@@ -83,7 +83,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2025-26",
       investment_amount: 8000,
-      expected_return: 12000,
+      expected_profit: 12000,
       start_date: Date.current,
       end_date: Date.current + 1.year,
       status: "cancelled"
@@ -98,7 +98,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 120000,
+      expected_profit: 120000,
       start_date: Date.current,
       status: "active"
     )
@@ -132,7 +132,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 120000,
+      expected_profit: 120000,
       start_date: Date.current,
       status: "active"
     )
@@ -164,7 +164,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 120000,
+      expected_profit: 120000,
       start_date: Date.current,
       status: "active"
     )
@@ -175,7 +175,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2023-24",
       investment_amount: 80000,
-      expected_return: 90000,
+      expected_profit: 90000,
       start_date: Date.current - 1.year,
       end_date: Date.current,
       status: "completed"
@@ -194,7 +194,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 120000,
+      expected_profit: 120000,
       start_date: Date.current,
       status: "active"
     )
@@ -242,7 +242,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 17000,
+      expected_profit: 17000,
       start_date: Date.current - 365.days,
       status: "active"
     )
@@ -281,7 +281,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 17000,
+      expected_profit: 17000,
       start_date: Date.current - 200.days,
       status: "active"
     )
@@ -308,7 +308,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 17000,
+      expected_profit: 17000,
       start_date: Date.current - 200.days,
       status: "active"
     )
@@ -337,7 +337,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 17000,
+      expected_profit: 17000,
       start_date: Date.current - 200.days,
       status: "active"
     )
@@ -377,7 +377,7 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
       farmer: @person_farmer,
       financial_year: "2024-25",
       investment_amount: 100000,
-      expected_return: 17000,
+      expected_profit: 17000,
       start_date: Date.current - 400.days,  # Long overdue
       status: "active"
     )
@@ -404,5 +404,45 @@ class LeaseSnapshotTest < ActiveSupport::TestCase
     assert_equal Date.current, terminated_lease.end_date
     assert_includes terminated_lease.notes, "Forced termination"
     assert_includes terminated_lease.notes, "Outstanding amount at termination: ₹112000"
+  end
+
+  test "expected_return is investment plus expected_profit" do
+    lease = LeaseSnapshot.create!(
+      land: @land,
+      farmer: @person_farmer,
+      financial_year: "2024-25",
+      investment_amount: 100000,
+      expected_profit: 20000,
+      start_date: Date.current,
+      status: "active",
+      notes: "Profit-based lease"
+    )
+
+    assert_equal 120000, lease.expected_return
+    assert_equal 20000, lease.profit
+    assert_equal 20.0, lease.profit_percentage
+    assert_equal "Profit-based lease", lease.notes
+  end
+
+  test "outstanding_profit tracks return payments against expected profit" do
+    lease = LeaseSnapshot.create!(
+      land: @land,
+      farmer: @person_farmer,
+      financial_year: "2024-25",
+      investment_amount: 100000,
+      expected_profit: 20000,
+      start_date: Date.current,
+      status: "active"
+    )
+
+    lease.payments.create!(
+      amount: 5000,
+      payment_date: Date.current,
+      mode: "cash",
+      payment_type: "return_payment"
+    )
+
+    assert_equal 15000, lease.outstanding_profit
+    assert_equal 15000, lease.outstanding_return
   end
 end

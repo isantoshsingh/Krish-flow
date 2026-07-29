@@ -173,8 +173,8 @@ class LeaseTerminationService
       },
       financial_summary: {
         investment_amount: lease_snapshot.investment_amount,
-        expected_return: lease_snapshot.expected_return,
-        total_expected: lease_snapshot.investment_amount + lease_snapshot.expected_return,
+        expected_profit: lease_snapshot.expected_profit,
+        total_expected: lease_snapshot.investment_amount + lease_snapshot.expected_profit,
         total_received: summary[:total_received],
         outstanding_investment: summary[:outstanding_investment],
         outstanding_return: summary[:outstanding_return],
@@ -191,7 +191,7 @@ class LeaseTerminationService
       termination_eligibility: {
         can_terminate_normally: summary[:can_terminate_normally],
         completion_percentage: ((summary[:total_received] /
-                                (lease_snapshot.investment_amount + lease_snapshot.expected_return)) * 100).round(2),
+                                (lease_snapshot.investment_amount + lease_snapshot.expected_profit)) * 100).round(2),
         recommendation: termination_recommendation(lease_snapshot, summary)
       }
     }

@@ -35,7 +35,7 @@ Rails.application.routes.draw do
   
   resources :lands do
     resources :lease_snapshots, except: [:index] do
-      resources :payments, except: [:index, :show]
+      resources :payments, except: [:show]
     end
   end
   
