@@ -1,22 +1,26 @@
-<div id="<%= dom_id payment %>">
-  <p>
-    <strong>Lease snapshot:</strong>
-    <%= payment.lease_snapshot_id %>
-  </p>
-
-  <p>
-    <strong>Amount:</strong>
-    <%= payment.amount %>
-  </p>
-
-  <p>
-    <strong>Payment date:</strong>
-    <%= payment.payment_date %>
-  </p>
-
-  <p>
-    <strong>Mode:</strong>
-    <%= payment.mode %>
-  </p>
-
+<div id="<%= dom_id payment %>" class="card mb-3">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-8">
+        <h6 class="card-title">💳 Payment on <%= payment.payment_date.strftime('%b %d, %Y') %></h6>
+        <p class="card-text">
+          <span class="h5 text-success">₹<%= number_with_delimiter(payment.amount) %></span>
+          <span class="badge bg-light text-dark ms-2"><%= payment.mode.humanize %></span>
+          <% if payment.payment_type.present? %>
+          <span class="badge bg-<%= payment.payment_type == 'return_payment' ? 'info' : 'warning' %> ms-1">
+            <%= payment.payment_type.humanize %>
+          </span>
+          <% end %>
+        </p>
+        <% if payment.notes.present? %>
+        <p class="card-text"><small class="text-muted"><%= truncate(payment.notes, length: 100) %></small></p>
+        <% end %>
+      </div>
+      <div class="col-md-4 text-end">
+        <small class="text-muted d-block">Lease: <%= payment.lease_snapshot.financial_year %></small>
+        <small class="text-muted d-block">Land: <%= payment.lease_snapshot.land.location %></small>
+        <small class="text-muted d-block">Farmer: <%= payment.lease_snapshot.farmer.name %></small>
+      </div>
+    </div>
+  </div>
 </div>

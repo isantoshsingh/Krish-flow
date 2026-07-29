@@ -44,9 +44,11 @@ class PaymentsController < ApplicationController
   
   def set_lease_snapshot
     if params[:land_id]
-      @lease_snapshot = Land.find(params[:land_id]).lease_snapshots.find(params[:lease_snapshot_id])
+      @land = Land.find(params[:land_id])
+      @lease_snapshot = @land.lease_snapshots.find(params[:lease_snapshot_id])
     else
       @lease_snapshot = LeaseSnapshot.find(params[:lease_snapshot_id])
+      @land = @lease_snapshot.land
     end
   end
   
@@ -55,6 +57,6 @@ class PaymentsController < ApplicationController
   end
   
   def payment_params
-    params.require(:payment).permit(:amount, :payment_date, :mode, :notes)
+    params.require(:payment).permit(:amount, :payment_date, :mode, :payment_type, :notes)
   end
 end

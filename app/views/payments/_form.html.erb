@@ -1,37 +1,153 @@
-<%= form_with(model: payment) do |form| %>
-  <% if payment.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(payment.errors.count, "error") %> prohibited this payment from being saved:</h2>
-
-      <ul>
-        <% payment.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
-  <div>
-    <%= form.label :lease_snapshot_id, style: "display: block" %>
-    <%= form.text_field :lease_snapshot_id %>
-  </div>
-
-  <div>
-    <%= form.label :amount, style: "display: block" %>
-    <%= form.text_field :amount %>
-  </div>
-
-  <div>
-    <%= form.label :payment_date, style: "display: block" %>
-    <%= form.date_field :payment_date %>
-  </div>
-
-  <div>
-    <%= form.label :mode, style: "display: block" %>
-    <%= form.text_field :mode %>
-  </div>
-
-  <div>
-    <%= form.submit %>
-  </div>
+<%= form_with(model: [@land, @lease_snapshot, payment], local: true) do |form| %>
+<% if payment.errors.any? %>
+<div class="alert alert-danger" role="alert">
+  <h6><%= pluralize(payment.errors.count, "error") %> prohibited this payment from being saved:</h6>
+  <ul class="mb-0">
+    <% payment.errors.each do |error| %>
+    <li><%= error.full_message %></li>
+    <% end %>
+  </ul>
+</div>
 <% end %>
+
+<!-- Hidden field for lease_snapshot_id since it's provided by the nested route -->
+<%= form.hidden_field :lease_snapshot_id, value: @lease_snapshot.id %>
+
+<!-- Payment Type Selection -->
+<div class="row mb-3">
+  <div class="col-md-6">
+    <%= form.label :payment_type, "Payment Type", class: "form-label" %>
+    <%= form.select :payment_type,
+                      options_for_select([
+                        ['Return Payment', 'return_payment'],
+                        ['Principal Recovery', 'principal_recovery']
+                      ], payment.payment_type || 'return_payment'),
+                      {},
+                      { class: "form-select", id: "payment_type_select" } %>
+    <div class="form-text">
+      <strong>Return Payment:</strong> Payment towards expected profit (₹<%= number_with_delimiter(@lease_snapshot.expected_profit) %>)<br>
+      <strong>Principal Recovery:</strong> Recovery of invested amount (₹<%= number_with_delimiter(@lease_snapshot.investment_amount) %>)
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <%= form.label :amount, "Amount (₹)", class: "form-label" %>
+    <div class="input-group">
+      <span class="input-group-text">₹</span>
+      <%= form.number_field :amount, 
+                            step: :any, 
+                            min: 0,
+                            class: "form-control", 
+                            placeholder: "Enter payment amount" %>
+    </div>
+    <div class="form-text" id="outstanding-info">
+      Outstanding Return: ₹<%= number_with_delimiter(@lease_snapshot.outstanding_return) %><br>
+      Outstanding Investment: ₹<%= number_with_delimiter(@lease_snapshot.outstanding_investment) %>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Details -->
+<div class="row mb-3">
+  <div class="col-md-6">
+    <%= form.label :payment_date, "Payment Date", class: "form-label" %>
+    <%= form.date_field :payment_date, 
+                        class: "form-control",
+                        value: payment.payment_date || Date.current %>
+    <div class="form-text">Date when payment was received</div>
+  </div>
+
+  <div class="col-md-6">
+    <%= form.label :mode, "Payment Mode", class: "form-label" %>
+    <%= form.select :mode,
+                      options_for_select([
+                        ['Cash', 'cash'],
+                        ['UPI', 'upi'],
+                        ['Bank Transfer', 'bank_transfer']
+                      ], payment.mode),
+                      { prompt: "Select payment mode" },
+                      { class: "form-select" } %>
+    <div class="form-text">How the payment was received</div>
+  </div>
+</div>
+
+<!-- Notes -->
+<div class="row mb-3">
+  <div class="col-md-12">
+    <%= form.label :notes, "Notes (Optional)", class: "form-label" %>
+    <%= form.text_area :notes, 
+                       rows: 3,
+                       class: "form-control", 
+                       placeholder: "Any additional notes about this payment" %>
+    <div class="form-text">Optional notes or description</div>
+  </div>
+</div>
+
+<!-- Payment Summary -->
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="card border-primary">
+      <div class="card-header bg-primary text-white">
+        <h6 class="mb-0">💰 Payment Summary</h6>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3">
+            <strong>Lease:</strong> <%= @lease_snapshot.financial_year %><br>
+            <small class="text-muted"><%= @land.location %></small>
+          </div>
+          <div class="col-md-3">
+            <strong>Farmer:</strong> <%= @lease_snapshot.farmer.name %><br>
+            <small class="text-muted"><%= @lease_snapshot.farmer.phone %></small>
+          </div>
+          <div class="col-md-3">
+            <strong>Total Paid:</strong> ₹<%= number_with_delimiter(@lease_snapshot.total_payments) %><br>
+            <small class="text-muted">Out of ₹<%= number_with_delimiter(@lease_snapshot.investment_amount + @lease_snapshot.expected_profit) %></small>
+          </div>
+          <div class="col-md-3">
+            <strong>Remaining:</strong> ₹<%= number_with_delimiter(@lease_snapshot.total_outstanding) %><br>
+            <small class="text-muted">Total outstanding</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Form Actions -->
+<div class="d-flex justify-content-between">
+  <%= link_to "Cancel", @lease_snapshot, class: "btn btn-outline-secondary" %>
+  <%= form.submit payment.persisted? ? "Update Payment" : "Record Payment", class: "btn btn-success" %>
+</div>
+<% end %>
+
+<!-- JavaScript for payment type guidance -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const paymentTypeSelect = document.getElementById('payment_type_select');
+    const outstandingInfo = document.getElementById('outstanding-info');
+
+    function updateOutstandingInfo() {
+      const paymentType = paymentTypeSelect.value;
+      const outstandingReturn = < %= @lease_snapshot.outstanding_return % > ;
+      const outstandingInvestment = < %= @lease_snapshot.outstanding_investment % > ;
+
+      if (paymentType === 'return_payment') {
+        outstandingInfo.innerHTML = `
+          <strong>Outstanding Return: ₹${outstandingReturn.toLocaleString()}</strong><br>
+          <small class="text-muted">This payment will be applied to expected return</small>
+        `;
+      } else if (paymentType === 'principal_recovery') {
+        outstandingInfo.innerHTML = `
+          <strong>Outstanding Investment: ₹${outstandingInvestment.toLocaleString()}</strong><br>
+          <small class="text-muted">This payment will recover invested amount</small>
+        `;
+      }
+    }
+
+    if (paymentTypeSelect) {
+      paymentTypeSelect.addEventListener('change', updateOutstandingInfo);
+      updateOutstandingInfo(); // Initialize
+    }
+  });
+</script>

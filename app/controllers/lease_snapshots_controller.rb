@@ -66,6 +66,6 @@ class LeaseSnapshotsController < ApplicationController
   
   def lease_snapshot_params
     params.require(:lease_snapshot).permit(:farmer_id, :financial_year, :investment_amount, 
-                                          :expected_return, :start_date, :end_date, :status)
+                                          :expected_profit, :start_date, :end_date, :status, :notes)
   end
 end

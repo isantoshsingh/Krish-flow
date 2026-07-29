@@ -82,8 +82,8 @@
       <div class="card-body">
         <div class="row">
           <div class="col-6">
-            <p class="mb-1"><strong>Expected Returns:</strong></p>
-            <h4 class="text-success">₹<%= number_with_delimiter(@stats[:expected_returns]) %></h4>
+            <p class="mb-1"><strong>Expected Profit:</strong></p>
+            <h4 class="text-success">₹<%= number_with_delimiter(@stats[:expected_profits]) %></h4>
           </div>
           <div class="col-6">
             <p class="mb-1"><strong>Received:</strong></p>
@@ -92,7 +92,8 @@
         </div>
 
         <div class="progress mt-3">
-          <% collection_percentage = @stats[:expected_returns] > 0 ? (@stats[:received_payments].to_f / @stats[:expected_returns] * 100).round(1) : 0 %>
+          <% total_expected = @stats[:total_expected_return] %>
+          <% collection_percentage = total_expected > 0 ? (@stats[:received_payments].to_f / total_expected * 100).round(1) : 0 %>
           <div class="progress-bar" role="progressbar" style="width: <%= collection_percentage %>%">
             <%= collection_percentage %>%
           </div>

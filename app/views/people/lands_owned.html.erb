@@ -1,5 +1,3 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "#{@person.name} - Owned Lands" %>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -68,7 +66,7 @@
             <th>Current Farmer</th>
             <th>Financial Year</th>
             <th>Investment</th>
-            <th>Expected Return</th>
+            <th>Expected Profit</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -85,40 +83,40 @@
             </td>
             <td>
               <% if land.is_leased? %>
-                <span class="badge bg-success">Leased</span>
+              <span class="badge bg-success">Leased</span>
               <% else %>
-                <span class="badge bg-secondary">Available</span>
+              <span class="badge bg-secondary">Available</span>
               <% end %>
             </td>
             <td>
               <% current_lease = land.current_lease_snapshot %>
               <% if current_lease %>
-                <%= link_to current_lease.farmer.name, person_path(current_lease.farmer), class: "text-decoration-none" %>
-                <br>
-                <small class="text-muted"><%= current_lease.farmer.phone %></small>
+              <%= link_to current_lease.farmer.name, person_path(current_lease.farmer), class: "text-decoration-none" %>
+              <br>
+              <small class="text-muted"><%= current_lease.farmer.phone %></small>
               <% else %>
-                <span class="text-muted">-</span>
+              <span class="text-muted">-</span>
               <% end %>
             </td>
             <td>
               <% if current_lease %>
-                <%= current_lease.financial_year %>
+              <%= current_lease.financial_year %>
               <% else %>
-                <span class="text-muted">-</span>
+              <span class="text-muted">-</span>
               <% end %>
             </td>
             <td>
               <% if current_lease %>
-                <span class="text-success">₹<%= number_with_delimiter(current_lease.investment_amount) %></span>
+              <span class="text-success">₹<%= number_with_delimiter(current_lease.investment_amount) %></span>
               <% else %>
-                <span class="text-muted">-</span>
+              <span class="text-muted">-</span>
               <% end %>
             </td>
             <td>
               <% if current_lease %>
-                <span class="text-info">₹<%= number_with_delimiter(current_lease.expected_return) %></span>
+              <span class="text-info">₹<%= number_with_delimiter(current_lease.expected_profit) %></span>
               <% else %>
-                <span class="text-muted">-</span>
+              <span class="text-muted">-</span>
               <% end %>
             </td>
             <td>
@@ -126,7 +124,7 @@
                 <%= link_to "View", land, class: "btn btn-sm btn-outline-primary" %>
                 <%= link_to "Edit", edit_land_path(land), class: "btn btn-sm btn-outline-secondary" %>
                 <% unless land.is_leased? %>
-                  <%= link_to "Lease Out", new_land_lease_snapshot_path(land), class: "btn btn-sm btn-outline-success" %>
+                <%= link_to "Lease Out", new_land_lease_snapshot_path(land), class: "btn btn-sm btn-outline-success" %>
                 <% end %>
               </div>
             </td>
@@ -135,16 +133,16 @@
         </tbody>
       </table>
     </div>
-    
+
     <!-- Historical Lease Information -->
     <% if @lands.any? { |land| land.lease_snapshots.any? } %>
     <div class="mt-4">
       <h6>📈 Historical Lease Summary</h6>
       <div class="row">
         <% total_investment = @lands.sum { |land| land.lease_snapshots.sum(:investment_amount) } %>
-        <% total_expected = @lands.sum { |land| land.lease_snapshots.sum(:expected_return) } %>
+        <% total_expected = @lands.sum { |land| land.lease_snapshots.sum(:expected_profit) } %>
         <% total_received = @lands.sum { |land| land.lease_snapshots.sum { |ls| ls.payments.sum(:amount) } } %>
-        
+
         <div class="col-md-3">
           <div class="text-center">
             <h5 class="text-primary">₹<%= number_with_delimiter(total_investment) %></h5>
@@ -154,7 +152,7 @@
         <div class="col-md-3">
           <div class="text-center">
             <h5 class="text-success">₹<%= number_with_delimiter(total_expected) %></h5>
-            <small class="text-muted">Expected Returns</small>
+            <small class="text-muted">Expected Profits</small>
           </div>
         </div>
         <div class="col-md-3">
@@ -174,7 +172,7 @@
       </div>
     </div>
     <% end %>
-    
+
     <% else %>
     <div class="text-center py-5">
       <h4 class="text-muted">No lands owned</h4>

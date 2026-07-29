@@ -1,10 +1,226 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, "#{@land.location} - Land Details" %>
 
-<%= render @land %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>🏞️ <%= @land.location %></h1>
+  <div>
+    <%= link_to "Edit Land", edit_land_path(@land), class: "btn btn-primary" %>
+    <%= link_to "Back to Lands", lands_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
 
-<div>
-  <%= link_to "Edit this land", edit_land_path(@land) %> |
-  <%= link_to "Back to lands", lands_path %>
+<!-- Land Overview -->
+<div class="row mb-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h5>📋 Land Information</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Location:</strong> <%= @land.location %></p>
+            <p><strong>Size:</strong> <%= @land.display_size %></p>
+            <p><strong>Size in Biswas:</strong> <%= @land.size_in_biswas %> biswas</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Landowner:</strong>
+              <%= link_to @land.landowner.name, person_path(@land.landowner), class: "text-decoration-none" %>
+            </p>
+            <p><strong>Owner Contact:</strong> <%= @land.landowner.phone %></p>
+            <p><strong>Owner Location:</strong> <%= @land.landowner.full_address %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <%= button_to "Destroy this land", @land, method: :delete %>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5>📊 Current Status</h5>
+      </div>
+      <div class="card-body text-center">
+        <% if @land.is_leased? %>
+        <span class="badge bg-success fs-6 mb-3">Currently Leased</span>
+        <% current_lease = @land.current_lease_snapshot %>
+        <p><strong>Farmer:</strong>
+          <%= link_to current_lease.farmer.name, person_path(current_lease.farmer), class: "text-decoration-none" %>
+        </p>
+        <p><strong>Financial Year:</strong> <%= current_lease.financial_year %></p>
+        <p><strong>Investment:</strong> ₹<%= number_with_delimiter(current_lease.investment_amount) %></p>
+        <p><strong>Expected Profit:</strong> ₹<%= number_with_delimiter(current_lease.expected_profit) %></p>
+        <% else %>
+        <span class="badge bg-secondary fs-6 mb-3">Available for Lease</span>
+        <p class="text-muted">This land is currently not leased to any farmer</p>
+        <%= link_to "Create Lease", new_land_lease_snapshot_path(@land), class: "btn btn-success" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lease History -->
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5>📅 Lease History</h5>
+    <span class="badge bg-primary"><%= @land.lease_snapshots.count %> Lease(s)</span>
+  </div>
+  <div class="card-body">
+    <% if @land.lease_snapshots.any? %>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Financial Year</th>
+            <th>Farmer</th>
+            <th>Investment</th>
+            <th>Expected Profit</th>
+            <th>Payments Received</th>
+            <th>Outstanding</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @land.lease_snapshots.order(financial_year: :desc).each do |lease| %>
+          <tr class="<%= 'table-success' if lease.status == 'active' %>">
+            <td>
+              <span class="badge bg-light text-dark"><%= lease.financial_year %></span>
+            </td>
+            <td>
+              <%= link_to lease.farmer.name, person_path(lease.farmer), class: "text-decoration-none" %>
+              <br>
+              <small class="text-muted"><%= lease.farmer.phone %></small>
+            </td>
+            <td>
+              <span class="text-primary">₹<%= number_with_delimiter(lease.investment_amount) %></span>
+            </td>
+            <td>
+              <span class="text-success">₹<%= number_with_delimiter(lease.expected_profit) %></span>
+            </td>
+            <td>
+              <span class="text-info">₹<%= number_with_delimiter(lease.total_payments) %></span>
+              <% if lease.payments.any? %>
+              <br>
+              <small class="text-muted"><%= lease.payments.count %> payment(s)</small>
+              <% end %>
+            </td>
+            <td>
+              <% if lease.outstanding_amount > 0 %>
+              <span class="text-danger">₹<%= number_with_delimiter(lease.outstanding_amount) %></span>
+              <% else %>
+              <span class="text-success">₹0</span>
+              <% end %>
+            </td>
+            <td>
+              <span class="badge bg-<%= lease.status == 'active' ? 'success' : 'secondary' %>">
+                <%= lease.status.humanize %>
+              </span>
+            </td>
+            <td>
+              <div class="btn-group-vertical" role="group">
+                <%= link_to "View", lease, class: "btn btn-xs btn-outline-primary" %>
+                <% if lease.status == 'active' %>
+                <%= link_to "Add Payment", new_land_lease_snapshot_payment_path(@land, lease), class: "btn btn-xs btn-outline-success" %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% else %>
+    <div class="text-center py-4">
+      <h5 class="text-muted">No lease history</h5>
+      <p class="text-muted">This land has not been leased to any farmers yet</p>
+      <%= link_to "Create First Lease", new_land_lease_snapshot_path(@land), class: "btn btn-primary" %>
+    </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Financial Summary -->
+<% if @land.lease_snapshots.any? %>
+<div class="card mb-4">
+  <div class="card-header">
+    <h5>💰 Financial Summary</h5>
+  </div>
+  <div class="card-body">
+    <div class="row text-center">
+      <% total_investment = @land.lease_snapshots.sum(:investment_amount) %>
+      <% total_expected = @land.lease_snapshots.sum(:expected_profit) %>
+      <% total_received = @land.lease_snapshots.sum(&:total_payments) %>
+      <% total_outstanding = @land.lease_snapshots.sum(&:outstanding_amount) %>
+
+      <div class="col-md-3">
+        <h4 class="text-primary">₹<%= number_with_delimiter(total_investment) %></h4>
+        <small class="text-muted">Total Investment</small>
+      </div>
+      <div class="col-md-3">
+        <h4 class="text-success">₹<%= number_with_delimiter(total_expected) %></h4>
+        <small class="text-muted">Expected Profits</small>
+      </div>
+      <div class="col-md-3">
+        <h4 class="text-info">₹<%= number_with_delimiter(total_received) %></h4>
+        <small class="text-muted">Received Payments</small>
+      </div>
+      <div class="col-md-3">
+        <h4 class="<%= total_outstanding > 0 ? 'text-danger' : 'text-success' %>">
+          ₹<%= number_with_delimiter(total_outstanding) %>
+        </h4>
+        <small class="text-muted">Outstanding</small>
+      </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="mt-3">
+      <% if total_expected > 0 %>
+      <% collection_rate = (total_received.to_f / total_expected * 100).round(1) %>
+      <div class="progress mb-2">
+        <div class="progress-bar bg-<%= collection_rate >= 75 ? 'success' : collection_rate >= 50 ? 'warning' : 'danger' %>" role="progressbar" style="width: <%= collection_rate %>%">
+          <%= collection_rate %>%
+        </div>
+      </div>
+      <small class="text-muted">Overall Payment Collection Rate</small>
+      <% end %>
+    </div>
+  </div>
+</div>
+<% end %>
+
+<!-- Actions -->
+<div class="card">
+  <div class="card-header">
+    <h5>⚙️ Actions</h5>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6">
+        <h6>Land Management</h6>
+        <%= link_to "Edit Land Details", edit_land_path(@land), class: "btn btn-outline-primary me-2" %>
+        <% unless @land.is_leased? %>
+        <%= link_to "Create Lease", new_land_lease_snapshot_path(@land), class: "btn btn-success me-2" %>
+        <% end %>
+        <%= link_to "View Owner Profile", person_path(@land.landowner), class: "btn btn-outline-info me-2" %>
+      </div>
+      <div class="col-md-6">
+        <h6>Navigation</h6>
+        <%= link_to "All Lands", lands_path, class: "btn btn-outline-secondary me-2" %>
+        <%= link_to "Dashboard", root_path, class: "btn btn-outline-secondary me-2" %>
+        <%= link_to "Reports", reports_path, class: "btn btn-outline-info me-2" %>
+      </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="mt-4 pt-3 border-top">
+      <h6 class="text-danger">Danger Zone</h6>
+      <p class="text-muted small">
+        Deleting this land will permanently remove all associated lease snapshots and payment records.
+      </p>
+      <%= button_to "Delete Land", @land, method: :delete, 
+                    confirm: "Are you sure? This will permanently delete the land and all associated lease/payment data.",
+                    class: "btn btn-outline-danger" %>
+    </div>
+  </div>
 </div>

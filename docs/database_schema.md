@@ -20,10 +20,11 @@ This document outlines the database schema for Krish Flow, generated from `db/sc
 - `farmer_id` (bigint)
 - `financial_year` (string)
 - `investment_amount` (decimal)
-- `expected_return` (decimal)
+- `expected_profit` (decimal)
 - `start_date` (date)
 - `end_date` (date)
 - `status` (string)
+- `notes` (text)
 - `created_at` (datetime)
 - `updated_at` (datetime)
 

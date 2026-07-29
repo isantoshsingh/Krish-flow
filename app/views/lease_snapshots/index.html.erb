@@ -1,16 +1,74 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, "All Lease Snapshots" %>
 
-<% content_for :title, "Lease snapshots" %>
-
-<h1>Lease snapshots</h1>
-
-<div id="lease_snapshots">
-  <% @lease_snapshots.each do |lease_snapshot| %>
-    <%= render lease_snapshot %>
-    <p>
-      <%= link_to "Show this lease snapshot", lease_snapshot %>
-    </p>
-  <% end %>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>📋 All Lease Snapshots</h1>
+  <div>
+    <%= link_to "View Lands", lands_path, class: "btn btn-primary" %>
+    <%= link_to "Dashboard", root_path, class: "btn btn-outline-secondary" %>
+  </div>
 </div>
 
-<%= link_to "New lease snapshot", new_lease_snapshot_path %>
+<!-- Lease Snapshots List -->
+<div class="card">
+  <div class="card-body">
+    <% if @lease_snapshots.any? %>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Land</th>
+            <th>Farmer</th>
+            <th>Financial Year</th>
+            <th>Investment</th>
+            <th>Expected Profit</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @lease_snapshots.each do |lease_snapshot| %>
+          <tr>
+            <td>
+              <strong><%= lease_snapshot.land.location %></strong>
+              <br>
+              <small class="text-muted"><%= lease_snapshot.land.display_size %></small>
+            </td>
+            <td>
+              <%= link_to lease_snapshot.farmer.name, person_path(lease_snapshot.farmer), class: "text-decoration-none" %>
+              <br>
+              <small class="text-muted"><%= lease_snapshot.farmer.phone %></small>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark"><%= lease_snapshot.financial_year %></span>
+            </td>
+            <td>
+              <span class="text-primary">₹<%= number_with_delimiter(lease_snapshot.investment_amount) %></span>
+            </td>
+            <td>
+              <span class="text-success">₹<%= number_with_delimiter(lease_snapshot.expected_profit) %></span>
+            </td>
+            <td>
+              <span class="badge bg-<%= lease_snapshot.status == 'active' ? 'success' : 'secondary' %>">
+                <%= lease_snapshot.status.humanize %>
+              </span>
+            </td>
+            <td>
+              <div class="btn-group" role="group">
+                <%= link_to "View", lease_snapshot, class: "btn btn-sm btn-outline-primary" %>
+                <%= link_to "Land", lease_snapshot.land, class: "btn btn-sm btn-outline-secondary" %>
+              </div>
+            </td>
+          </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% else %>
+    <div class="text-center py-5">
+      <h4 class="text-muted">No lease snapshots found</h4>
+      <p class="text-muted">Lease snapshots are created when lands are leased to farmers</p>
+      <%= link_to "View Lands", lands_path, class: "btn btn-primary" %>
+    </div>
+    <% end %>
+  </div>
+</div>

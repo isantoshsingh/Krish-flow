@@ -1,16 +1,14 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "Payments" %>
 
 <h1>Payments</h1>
 
 <div id="payments">
   <% @payments.each do |payment| %>
-    <%= render payment %>
-    <p>
-      <%= link_to "Show this payment", payment %>
-    </p>
+  <%= render payment %>
+  <p>
+    <%= link_to "Show this payment", [@lease_snapshot, payment] %>
+  </p>
   <% end %>
 </div>
 
-<%= link_to "New payment", new_payment_path %>
+<%= link_to "New payment", new_land_lease_snapshot_payment_path(@land, @lease_snapshot) %>

@@ -76,7 +76,7 @@ LeaseSnapshot:
   farmer_id: references :person
   financial_year: string
   investment_amount: decimal
-  expected_return: decimal
+  expected_profit: decimal
   start_date: date
   end_date: date
   status: string

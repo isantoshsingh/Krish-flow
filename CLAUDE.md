@@ -102,6 +102,20 @@ Payment:
 - Same person can be both landowner and farmer
 - Helper methods: `is_landowner?`, `is_farmer?`
 
+### Financial Data Model
+- **Investment Amount**: Total money invested in the lease
+- **Expected Profit**: Profit amount expected (NOT total return)
+- **Total Return**: Calculated as `investment_amount + expected_profit`
+- **ROI Calculation**: `(expected_profit / investment_amount) * 100`
+
+### Example Financial Calculation
+```
+Investment: ₹100,000
+Expected Profit: ₹20,000 (user enters this)
+Total Return: ₹120,000 (calculated)
+ROI: 20%
+```
+
 ## Tech Stack
 
 - **Framework**: Ruby on Rails 8 (Ruby 3.3.6)

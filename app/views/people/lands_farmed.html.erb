@@ -1,5 +1,3 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "#{@person.name} - Farming Activities" %>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -67,17 +65,17 @@
       <div class="card-body">
         <div class="row text-center">
           <% total_investment = @lease_snapshots.sum(&:investment_amount) %>
-          <% total_expected = @lease_snapshots.sum(&:expected_return) %>
+          <% total_expected = @lease_snapshots.sum(&:expected_profit) %>
           <% total_payments = @lease_snapshots.sum(&:total_payments) %>
           <% total_outstanding = @lease_snapshots.sum(&:outstanding_amount) %>
-          
+
           <div class="col-md-3">
             <h5 class="text-primary">₹<%= number_with_delimiter(total_investment) %></h5>
             <small class="text-muted">Total Investment</small>
           </div>
           <div class="col-md-3">
             <h5 class="text-success">₹<%= number_with_delimiter(total_expected) %></h5>
-            <small class="text-muted">Expected Returns</small>
+            <small class="text-muted">Expected Profits</small>
           </div>
           <div class="col-md-3">
             <h5 class="text-info">₹<%= number_with_delimiter(total_payments) %></h5>
@@ -110,7 +108,7 @@
             <th>Landowner</th>
             <th>Financial Year</th>
             <th>Investment</th>
-            <th>Expected Return</th>
+            <th>Expected Profit</th>
             <th>Payments</th>
             <th>Outstanding</th>
             <th>Status</th>
@@ -124,7 +122,7 @@
               <strong><%= lease.land.location %></strong>
               <br>
               <small class="text-muted">
-                <%= lease.land.display_size %> 
+                <%= lease.land.display_size %>
                 (<%= lease.land.size_in_biswas %> biswas)
               </small>
             </td>
@@ -144,7 +142,7 @@
               <span class="text-primary">₹<%= number_with_delimiter(lease.investment_amount) %></span>
             </td>
             <td>
-              <span class="text-success">₹<%= number_with_delimiter(lease.expected_return) %></span>
+              <span class="text-success">₹<%= number_with_delimiter(lease.expected_profit) %></span>
             </td>
             <td>
               <span class="text-info">₹<%= number_with_delimiter(lease.total_payments) %></span>
@@ -155,9 +153,9 @@
             </td>
             <td>
               <% if lease.outstanding_amount > 0 %>
-                <span class="text-danger">₹<%= number_with_delimiter(lease.outstanding_amount) %></span>
+              <span class="text-danger">₹<%= number_with_delimiter(lease.outstanding_amount) %></span>
               <% else %>
-                <span class="text-success">₹0</span>
+              <span class="text-success">₹0</span>
               <% end %>
             </td>
             <td>
@@ -170,7 +168,7 @@
                 <%= link_to "View", lease, class: "btn btn-sm btn-outline-primary" %>
                 <%= link_to "Land", lease.land, class: "btn btn-sm btn-outline-secondary" %>
                 <% if lease.status == 'active' %>
-                  <%= link_to "Add Payment", new_lease_snapshot_payment_path(lease), class: "btn btn-sm btn-outline-success" %>
+                <%= link_to "Add Payment", new_land_lease_snapshot_payment_path(lease.land, lease), class: "btn btn-sm btn-outline-success" %>
                 <% end %>
               </div>
             </td>
@@ -237,12 +235,12 @@
       <div class="card-body">
         <% completed_leases = @lease_snapshots.select { |ls| ls.status == 'completed' } %>
         <% if completed_leases.any? %>
-          <% avg_return_rate = completed_leases.sum { |ls| (ls.expected_return.to_f / ls.investment_amount) * 100 } / completed_leases.count %>
-          <p><strong>Average Return Rate:</strong> <%= sprintf('%.2f', avg_return_rate) %>%</p>
-          <p><strong>Completed Leases:</strong> <%= completed_leases.count %></p>
-          <p><strong>Success Rate:</strong> <%= sprintf('%.1f', (completed_leases.count.to_f / @lease_snapshots.count) * 100) %>%</p>
+        <% avg_return_rate = completed_leases.sum { |ls| (ls.expected_profit.to_f / ls.investment_amount) * 100 } / completed_leases.count %>
+        <p><strong>Average Return Rate:</strong> <%= sprintf('%.2f', avg_return_rate) %>%</p>
+        <p><strong>Completed Leases:</strong> <%= completed_leases.count %></p>
+        <p><strong>Success Rate:</strong> <%= sprintf('%.1f', (completed_leases.count.to_f / @lease_snapshots.count) * 100) %>%</p>
         <% else %>
-          <p class="text-muted">No completed leases for performance analysis</p>
+        <p class="text-muted">No completed leases for performance analysis</p>
         <% end %>
       </div>
     </div>
@@ -257,8 +255,8 @@
         <% years = @lease_snapshots.group_by(&:financial_year).sort.reverse %>
         <% years.first(3).each do |year, leases| %>
         <div class="mb-2">
-          <strong><%= year %>:</strong> 
-          <%= leases.count %> lease(s), 
+          <strong><%= year %>:</strong>
+          <%= leases.count %> lease(s),
           ₹<%= number_with_delimiter(leases.sum(&:investment_amount)) %> invested
         </div>
         <% end %>

@@ -3,19 +3,21 @@
 one:
   land: one
   farmer: one
-  financial_year: MyString
-  investment_amount: 9.99
-  expected_return: 9.99
-  start_date: 2025-05-23
-  end_date: 2025-05-23
-  status: MyString
+  financial_year: 2022-23
+  investment_amount: 100000
+  expected_profit: 20000
+  start_date: 2022-04-01
+  end_date: 2023-03-31
+  status: completed
+  notes: Sample lease notes
 
 two:
   land: two
   farmer: two
-  financial_year: MyString
-  investment_amount: 9.99
-  expected_return: 9.99
-  start_date: 2025-05-23
-  end_date: 2025-05-23
-  status: MyString
+  financial_year: 2023-24
+  investment_amount: 80000
+  expected_profit: 15000
+  start_date: 2023-04-01
+  end_date: 2024-03-31
+  status: completed
+  notes:
